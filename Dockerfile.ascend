@@ -17,6 +17,8 @@ WORKDIR /opt/kimodo
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates libgomp1 libstdc++6 libnuma1 libaio1t64 libyaml-0-2 libglib2.0-0t64 \
     && groupadd --gid 10001 kimodo && useradd --uid 10001 --gid 10001 --create-home kimodo
+COPY --from=build /opt/kimodo/.tools/pixi /usr/local/bin/pixi
+COPY pixi.toml pixi.lock ./
 COPY --from=build /opt/kimodo/.pixi/envs/default ./.pixi/envs/default
 COPY --from=build /opt/kimodo/.native ./.native
 COPY --from=build /opt/kimodo/.build/upstream ./upstream
@@ -32,7 +34,9 @@ ENV PATH="/opt/kimodo/.pixi/envs/default/bin:$PATH" \
     HOST=0.0.0.0 PORT=18682 WEIGHTS_DIR=/weights KIMODO_DEVICE=ascend \
     HOME=/tmp HF_HOME=/tmp/hf ASCEND_PROCESS_LOG_PATH=/tmp/ascend ASCEND_WORK_PATH=/tmp
 USER 10001:10001
-RUN python -c "import torch, motion_correction, kimodo, kimodo_api.api"
+# The vendor libraries, including HCCL, are mounted at runtime. Importing
+# upstream Kimodo here would trigger a Transformers probe for torch_npu.
+RUN pixi --version && python -c "from importlib.util import find_spec; import torch, motion_correction, kimodo_api.api; assert all(find_spec(p) for p in ('kimodo', 'torch_npu', 'transformers'))"
 EXPOSE 18682
 ENTRYPOINT ["bash", "scripts/entrypoint.sh"]
 CMD ["serve"]
