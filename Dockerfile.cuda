@@ -33,6 +33,7 @@ ENV PATH="/opt/kimodo/.pixi/envs/default/bin:$PATH" \
     HF_HUB_DISABLE_TELEMETRY=1 TOKENIZERS_PARALLELISM=false \
     OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 TORCH_DEVICE_BACKEND_AUTOLOAD=0 \
     HOST=0.0.0.0 PORT=18682 WEIGHTS_DIR=/weights KIMODO_DEVICE=cuda \
+    USER=kimodo LOGNAME=kimodo TORCHINDUCTOR_CACHE_DIR=/tmp/kimodo-torchinductor \
     HOME=/tmp HF_HOME=/tmp/hf NVIDIA_DRIVER_CAPABILITIES=compute,utility \
     KIMODO_BOOTSTRAP=1
 VOLUME ["/opt/kimodo/.pixi"]

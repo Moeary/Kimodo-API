@@ -54,11 +54,17 @@ jobs:
           set -eu
           tag="$IMAGE:$BACKEND-$GITHUB_SHA"
           test "$(docker image inspect "$tag" -f '{{.Architecture}}')" = "$ARCH"
-          docker run --rm --network none --entrypoint bash "$tag" -ec '
+          docker run --rm --user 27468:27468 --network none --entrypoint bash "$tag" -ec '
             test "$(id -u)" -ne 0
             test -s web/index.html && test -s LICENSE
             test -d .native/python && test -f kimodo_api/api.py
             test -s THIRD_PARTY.md
+            test "$USER" = kimodo && test -n "$TORCHINDUCTOR_CACHE_DIR"
+            if [ "$KIMODO_DEVICE" = ascend ]; then
+              python -c "import getpass; assert getpass.getuser()"
+            else
+              test -w .pixi
+            fi
           '
       - name: Sign in for this job only
         env:

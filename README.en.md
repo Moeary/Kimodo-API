@@ -25,14 +25,14 @@ cd Kimodo-API
 
 ## NVIDIA CUDA on Linux x86-64
 
-The recommended setup uses the NVIDIA driver, NVIDIA Container Toolkit and Docker Compose v2. Run the Bash commands below as a regular user. Use the same UID, GID and named volume at each step. Build locally as shown or pull the indicated image after publication.
+The recommended setup uses the NVIDIA driver, NVIDIA Container Toolkit and Docker Compose v2. Run the Bash commands below as a regular user. Use the same UID, GID and named volume at each step. The examples pull the public images. For a local build, replace the pull with `docker build -f Dockerfile.cuda -t "$image" .` and use `Dockerfile.ascend` on ARM64.
 
 ```bash
 export KIMODO_UID=$(id -u) KIMODO_GID=$(id -g)
 export WEIGHTS_DIR="$PWD/weights"
 mkdir -p "$WEIGHTS_DIR"
 image=ghcr.io/moeary/kimodo-api:cuda
-docker build -f Dockerfile.cuda -t "$image" .
+docker pull "$image"
 docker run --rm --user "$KIMODO_UID:$KIMODO_GID" \
   -v kimodo-cuda-runtime:/opt/kimodo/.pixi "$image" init
 ```
@@ -71,13 +71,25 @@ export KIMODO_UID=$(id -u) KIMODO_GID=$(id -g)
 export WEIGHTS_DIR="$PWD/weights"
 mkdir -p "$WEIGHTS_DIR"
 image=ghcr.io/moeary/kimodo-api:ascend
-docker build -f Dockerfile.ascend -t "$image" .
+docker pull "$image"
 read -rsp 'Kimodo API bearer token: ' API_TOKEN
 export API_TOKEN
 export CANN_ROOT=/usr/local/Ascend/cann-9.2.1
 ```
 
-If you still need to download the models, run the earlier `docker run ... weights` commands with this image, omitting the CUDA volume mount. Model preparation does not require a device. Choose one CANN source.
+Run the next commands only if you still need to download the models. Model preparation does not require a device.
+
+```bash
+read -rsp 'Hugging Face read token: ' HF_TOKEN
+export HF_TOKEN
+docker run --rm --user "$KIMODO_UID:$KIMODO_GID" -e HF_TOKEN \
+  -v "$WEIGHTS_DIR:/weights" "$image" weights
+unset HF_TOKEN
+docker run --rm --network none --user "$KIMODO_UID:$KIMODO_GID" \
+  -v "$WEIGHTS_DIR:/weights:ro" "$image" weights --verify
+```
+
+Choose one CANN source.
 
 * For a full host installation, set `export ASCEND_CANN_PATH=/usr/local/Ascend`. The mounted tree should contain `cann-9.2.1/set_env.sh`.
 * For a driver-only host, import CANN once from an authorized image already available locally. The import profile has no network access, never pulls an image and only writes an empty volume. Choose a fresh `KIMODO_CANN_VOLUME` to change versions.

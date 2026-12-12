@@ -25,14 +25,14 @@ cd Kimodo-API
 
 ## NVIDIA CUDA · Linux x86-64
 
-推荐先在有 NVIDIA 驱动、Docker Compose v2 与 NVIDIA Container Toolkit 的机器运行。示例用普通用户和 Bash。在挂载时请沿用同一 UID、GID 与命名卷。权重挂载在推理阶段只读。镜像标签可在发布后拉取，也可直接从当前版本构建。
+推荐先在有 NVIDIA 驱动、Docker Compose v2 与 NVIDIA Container Toolkit 的机器运行。示例用普通用户和 Bash。在挂载时请沿用同一 UID、GID 与命名卷。权重挂载在推理阶段只读。下方使用预构建镜像。需要本地构建时，将拉取步骤改为 `docker build -f Dockerfile.cuda -t "$image" .`，昇腾端使用 `Dockerfile.ascend`。
 
 ```bash
 export KIMODO_UID=$(id -u) KIMODO_GID=$(id -g)
 export WEIGHTS_DIR="$PWD/weights"
 mkdir -p "$WEIGHTS_DIR"
 image=ghcr.io/moeary/kimodo-api:cuda
-docker build -f Dockerfile.cuda -t "$image" .
+docker pull "$image"
 docker run --rm --user "$KIMODO_UID:$KIMODO_GID" \
   -v kimodo-cuda-runtime:/opt/kimodo/.pixi "$image" init
 ```
@@ -71,13 +71,25 @@ export KIMODO_UID=$(id -u) KIMODO_GID=$(id -g)
 export WEIGHTS_DIR="$PWD/weights"
 mkdir -p "$WEIGHTS_DIR"
 image=ghcr.io/moeary/kimodo-api:ascend
-docker build -f Dockerfile.ascend -t "$image" .
+docker pull "$image"
 read -rsp 'Kimodo API bearer token: ' API_TOKEN
 export API_TOKEN
 export CANN_ROOT=/usr/local/Ascend/cann-9.2.1
 ```
 
-如果尚未准备模型，可以使用上一节相同的 `docker run ... weights` 命令和当前昇腾镜像，去掉 CUDA 卷挂载。准备工具不需要芯片。选择一种 CANN 来源。
+如果尚未准备模型，可执行下面的命令。准备权重不占用芯片。
+
+```bash
+read -rsp 'Hugging Face read token: ' HF_TOKEN
+export HF_TOKEN
+docker run --rm --user "$KIMODO_UID:$KIMODO_GID" -e HF_TOKEN \
+  -v "$WEIGHTS_DIR:/weights" "$image" weights
+unset HF_TOKEN
+docker run --rm --network none --user "$KIMODO_UID:$KIMODO_GID" \
+  -v "$WEIGHTS_DIR:/weights:ro" "$image" weights --verify
+```
+
+选择一种 CANN 来源。
 
 * 宿主已有完整安装时执行 `export ASCEND_CANN_PATH=/usr/local/Ascend`。此目录应包含 `cann-9.2.1/set_env.sh`。
 * 只有宿主驱动时，可从有权使用且本地已有的 CANN 镜像一次性导入。执行下面两条命令。导入服务无网络，不拉取镜像，只写空卷。更换版本请指定新的 `KIMODO_CANN_VOLUME`。
