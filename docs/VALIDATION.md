@@ -1,6 +1,6 @@
 # Validation · 0.1.0
 
-These are single-request checks of the pinned model on Linux. They are sensitive to drivers, firmware, PyTorch, system load and storage. See [raw measurements](results.json) and [the earlier Ascend experiments](https://huggingface.co/Moear/Kimodo-Ascend).
+These are single-request checks of the pinned model on Linux. They are sensitive to drivers, firmware, PyTorch, system load and storage. See [raw measurements](results.json) and [the Ascend model card](https://huggingface.co/Moear/Kimodo-Ascend).
 
 ## FP32 sampler
 
@@ -28,6 +28,20 @@ The [integration check](../tests/check_generation.py) uses FastAPI TestClient, a
 
 Across these trials, constrained keyframes in the reloaded BVH matched requested hip positions within 0.000017 mm and local joint rotations within 0.00000038°. This measures the explicit keyframe correction and BVH serialization. It cannot establish natural transitions, ground contact or general motion quality.
 
+## Published image on Ascend 910C
+
+We also ran the [released images](images.json) through a separate deployment check with Docker Compose. The ARM64 service used CANN 9.2.1, the full text encoder on the same chip, and a cold model at the first request. Each row uses the same prompt. These loopback timings include the synchronous HTTP request, MotionCorrection and the complete BVH download. The first request also verifies all 29 weight files.
+
+| Request in run order | Initial call (ms) | Median of next three (ms) |
+| --- | ---: | ---: |
+| Text, cold start | 52,435.9 | 494.8 |
+| Initial pose, 30 joints | 509.4 | 503.2 |
+| First and last poses, 77 joints | 508.3 | 503.4 |
+
+[Raw requests and times](https://huggingface.co/Moear/Kimodo-Ascend/blob/main/benchmarks/ghcr.json) · [Reproduction script](https://huggingface.co/Moear/Kimodo-Ascend/blob/main/benchmark.py) · [Motion-to-cloth test](https://github.com/Moeary/Blender-Kimodo-NeDO/blob/main/docs/validation.md)
+
+The CUDA image ran on a CPU-only CI worker for installation and offline startup checks. The CUDA inference measurements above come from a source installation.
+
 ## Reproduce
 
 After preparing the environment, native extension and weights as in the [README](../README.en.md), select one idle accelerator. The tests make no model downloads.
@@ -42,4 +56,4 @@ After preparing the environment, native extension and weights as in the [README]
 
 The sampling check can compute the CPU token directly from the local encoder. To use a previously computed token, append `--token /path/to/walk.npy` to both sampling commands. The measurements used one FP32 array of length 4096 from the same checked LLM2Vec preset. The NPY file SHA-256 was `29f060b9a4894010ccc5368e84cd2467eb3381870f19e71be5aabd55e0064a9c`. The script accepts `--device cuda`, `--device ascend` or `--device cpu`. The CPU reference loads a second copy of the motion network. Allow extra RAM and time for that run.
 
-For ARM64 run these commands in the prepared environment with one visible chip, the driver and CANN libraries mounted. The public Docker runtime does not include tests or model files. The measured Linux runs used the repository's locked environments, compiled extension and local models. Windows is a separate compatibility path and is excluded from these tables.
+For ARM64 run these commands in the prepared environment with one visible chip, the driver and CANN libraries mounted. The public Docker runtime does not include tests or model files. The source measurements above used the repository's locked environments, compiled extension and local models. Windows is a separate compatibility path and is excluded from these tables.

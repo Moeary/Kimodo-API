@@ -1,0 +1,21 @@
+{
+  "project": "Moeary/Kimodo-API",
+  "verified": "2026-12-12",
+  "image_source_revision": "6468e7c7cf3957ad1805e9d298604dfd3e7fcad8",
+  "image_build": "https://github.com/Moeary/Kimodo-API/actions/runs/48932131776",
+  "cuda_install_check": "https://github.com/Moeary/Kimodo-API/actions/runs/48932434904",
+  "images": [
+    {
+      "platform": "linux/arm64",
+      "backend": "ascend",
+      "ref": "ghcr.io/moeary/kimodo-api@sha256:171ae6f17a35a5dfc972dd48a149561b4848c4320acccb7382d1d553f434c1dc",
+      "validation": "Ascend 910C, actual Compose deployment, full HTTP, browser and Blender exercise"
+    },
+    {
+      "platform": "linux/amd64",
+      "backend": "cuda",
+      "ref": "ghcr.io/moeary/kimodo-api@sha256:49c6c9f669180cefc0c7cc286c3713f07c7d60e4eacf3bb7dd3782234fd6479b",
+      "validation": "Anonymous pull, unprivileged Pixi first install, offline restart and module imports on a CPU runner. NVIDIA inference verified separately with the source environment."
+    }
+  ]
+}

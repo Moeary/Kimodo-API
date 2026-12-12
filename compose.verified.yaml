@@ -1,0 +1,6 @@
+# Use with compose.yaml to pull the digests in docs/images.json.
+services:
+  cuda:
+    image: ghcr.io/moeary/kimodo-api@sha256:49c6c9f669180cefc0c7cc286c3713f07c7d60e4eacf3bb7dd3782234fd6479b
+  ascend:
+    image: ghcr.io/moeary/kimodo-api@sha256:171ae6f17a35a5dfc972dd48a149561b4848c4320acccb7382d1d553f434c1dc

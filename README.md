@@ -23,6 +23,14 @@ git clone https://github.com/Moeary/Kimodo-API.git
 cd Kimodo-API
 ```
 
+## 已验证的镜像与性能
+
+在 Ascend 910C 上用 Docker Compose 部署公开镜像，生成 90 帧、30 步的动作。首次请求用时 **52.44 秒**，含文件校验和加载 8B 编码器。相同提示词命中缓存后，纯文本、30 骨首帧、77 骨首尾帧各测 3 次，完整 BVH 下载的本机中位耗时分别为 **494.8、503.2、503.4 毫秒**。更换提示词需重新编码。对照数据与复测请求见 [Hugging Face](https://huggingface.co/Moear/Kimodo-Ascend)。
+
+[镜像清单](docs/images.json)列出构建记录与摘要。两个平台均已匿名拉取。CUDA 镜像在无 GPU 的 CI 环境通过首次安装和离线重启测试，NVIDIA 实卡推理使用 Pixi 源码环境验证。两张不同的昇腾卡分别运行本服务和 [NeDO-API](https://github.com/Moeary/NeDO-API)，已通过 [Blender 动作驱动布料测试](https://github.com/Moeary/Blender-Kimodo-NeDO/blob/main/docs/validation.md)。
+
+如需锁定复测版本，在仓库根目录的 Bash 中先执行 `export COMPOSE_FILE=compose.yaml:compose.verified.yaml`，让 [Compose 覆盖文件](compose.verified.yaml)按摘要选择镜像。下文中的 `image=ghcr.io/…` 一行相应换成 `image=$(docker compose --profile cuda config --images)` 或 `image=$(docker compose --profile ascend config --images)`。恢复标签方式用 `unset COMPOSE_FILE`。
+
 ## NVIDIA CUDA · Linux x86-64
 
 推荐先在有 NVIDIA 驱动、Docker Compose v2 与 NVIDIA Container Toolkit 的机器运行。示例用普通用户和 Bash。在挂载时请沿用同一 UID、GID 与命名卷。权重挂载在推理阶段只读。下方使用预构建镜像。需要本地构建时，将拉取步骤改为 `docker build -f Dockerfile.cuda -t "$image" .`，昇腾端使用 `Dockerfile.ascend`。

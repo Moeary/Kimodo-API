@@ -23,6 +23,14 @@ git clone https://github.com/Moeary/Kimodo-API.git
 cd Kimodo-API
 ```
 
+## Verified images and performance
+
+The public Ascend image ran on a 910C with Docker Compose. For 90 frames and 30 steps, the first request took **52.44 s** including weight verification and loading the 8B encoder. With the same prompt cached, the median of three loopback requests through the complete BVH download was **494.8 ms** for text, **503.2 ms** for a 30-joint initial pose and **503.4 ms** for both 77-joint endpoints. A new prompt requires encoding. [Hugging Face](https://huggingface.co/Moear/Kimodo-Ascend) hosts the raw data and requests.
+
+The [image manifest](docs/images.json) links the builds and digests. Both images support anonymous pulls. A CPU runner tested the CUDA image's initial install and offline restart. NVIDIA hardware inference used the Pixi source environment. The [Blender integration test](https://github.com/Moeary/Blender-Kimodo-NeDO/blob/main/docs/validation.md) ran Kimodo and [NeDO-API](https://github.com/Moeary/NeDO-API) on separate Ascend cards.
+
+To pin these builds, run `export COMPOSE_FILE=compose.yaml:compose.verified.yaml` in Bash at the repository root. The [Compose override](compose.verified.yaml) selects images by digest. Replace the `image=ghcr.io/…` line below with `image=$(docker compose --profile cuda config --images)` or `image=$(docker compose --profile ascend config --images)` for the chosen backend. Use `unset COMPOSE_FILE` to return to tags.
+
 ## NVIDIA CUDA on Linux x86-64
 
 The recommended setup uses the NVIDIA driver, NVIDIA Container Toolkit and Docker Compose v2. Run the Bash commands below as a regular user. Use the same UID, GID and named volume at each step. The examples pull the public images. For a local build, replace the pull with `docker build -f Dockerfile.cuda -t "$image" .` and use `Dockerfile.ascend` on ARM64.
