@@ -1,0 +1,82 @@
+[workspace]
+name = "kimodo-api"
+version = "0.1.0"
+channels = ["conda-forge"]
+platforms = [
+  "win-64",
+  { name = "cuda-x64", subdir = "linux-64", glibc = "2.34" },
+  { name = "ascend-aarch64", subdir = "linux-aarch64", glibc = "2.34" },
+]
+
+[dependencies]
+python = "3.12.*"
+
+[pypi-dependencies]
+numpy = ">=2,<2.5"
+scipy = ">=1.14,<2"
+packaging = ">=23"
+attrs = ">=23"
+psutil = ">=6"
+decorator = ">=5"
+transformers = "==5.1.0"
+peft = "==0.22.0"
+hydra-core = ">=1.3,<2"
+omegaconf = ">=2.3,<3"
+pydantic = ">=2.9,<3"
+huggingface-hub = ">=1.3,<2"
+safetensors = ">=0.4"
+einops = ">=0.7"
+gradio-client = ">=2,<3"
+tqdm = ">=4"
+bvhio = "==1.5.4"
+trimesh = ">=3.21"
+fastapi = ">=0.115,<1"
+uvicorn = ">=0.34,<1"
+httpx = ">=0.27,<1"
+pytest = ">=8,<10"
+
+[target.win-64.pypi-dependencies]
+torch = { url = "https://download-r2.pytorch.org/whl/cu126/torch-2.14.1%2Bcu126-cp312-cp312-win_amd64.whl#sha256=97e3bc87ea74367518b740d912a7f5259c25a3c8115bf5916abee1d53ff115a4" }
+
+[target.linux-64.pypi-dependencies]
+torch = { url = "https://download-r2.pytorch.org/whl/cu128/torch-2.8.0%2Bcu128-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=4354fc05bb79b208d6995a04ca1ceef6a9547b1c4334435574353d381c55087c" }
+
+[target.linux-aarch64.pypi-dependencies]
+torch = { url = "https://download-r2.pytorch.org/whl/cpu/torch-2.12.0%2Bcpu-cp312-cp312-manylinux_2_28_aarch64.whl#sha256=ce2ddb880b0813fcc91a737f08fdd973a8115a74c64ccb34e9c09a7964b4d448" }
+torch-npu = "==2.12.0.post3"
+
+[feature.build.dependencies]
+python = "3.12.*"
+cmake = ">=3.24,<4"
+ninja = ">=1.11,<2"
+pybind11 = ">=2.13,<4"
+eigen = "3.4.*"
+simde = "==0.8.2"
+
+[environments]
+build = { features = ["build"], no-default-feature = true }
+
+[activation.env]
+TORCH_DEVICE_BACKEND_AUTOLOAD = "0"
+PYTHONDONTWRITEBYTECODE = "1"
+OMP_NUM_THREADS = "2"
+OPENBLAS_NUM_THREADS = "1"
+HF_HUB_DISABLE_TELEMETRY = "1"
+TOKENIZERS_PARALLELISM = "false"
+
+[target.unix.activation.env]
+PYTHONPATH = "$PIXI_PROJECT_ROOT/upstream:$PIXI_PROJECT_ROOT/.native/python"
+
+[target.win-64.activation.env]
+PYTHONPATH = "upstream;.native/python"
+
+[tasks]
+serve = "python -m kimodo_api"
+weights = "python -m kimodo_api.weights"
+test = "python -m pytest -q tests"
+
+[feature.build.tasks]
+correction = "bash scripts/build-correction.sh"
+
+[feature.build.target.win-64.tasks]
+correction = "pwsh -NoProfile -File scripts/build-correction.ps1"

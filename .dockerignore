@@ -1,0 +1,17 @@
+**
+!LICENSE
+!THIRD_PARTY.md
+!NOTICE*
+!pixi.toml
+!pixi.lock
+!scripts/
+!scripts/*.sh
+!native/
+!native/CMakeLists.txt
+!native/arm/
+!native/arm/immintrin.h
+!kimodo_api/
+!kimodo_api/*.py
+!kimodo_api/assets.json
+!web/
+!web/index.html

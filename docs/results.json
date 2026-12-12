@@ -1,0 +1,279 @@
+{
+  "version": "0.1.0",
+  "upstream": "e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954",
+  "model": "Kimodo-SOMA-RP-v1.2",
+  "prompt": "A person walks.",
+  "seed": 42,
+  "frames": 90,
+  "steps": 30,
+  "fps": 30,
+  "conditioning": "CPU LLM2Vec, FP32 NPY for sampling. Real on-device encoder for the API.",
+  "token_sha256": "29f060b9a4894010ccc5368e84cd2467eb3381870f19e71be5aabd55e0064a9c",
+  "metrics": "Sampling response includes host return and excludes MotionCorrection. Joint errors in mm. API timing includes generation and all serializers on the worker, without queue waits. Free request includes cold model loading and full weight verification. Keyframe errors in mm and degrees after standard T-pose BVH round-trip.",
+  "devices": {
+    "cuda": {
+      "torch": "2.8.0+cu128",
+      "device": "cuda:0",
+      "same_device_reference": [
+        {
+          "warmup": true,
+          "frames": 90,
+          "steps": 30,
+          "constrained": false,
+          "reference_ms": 735.9,
+          "api_ms": 367.79,
+          "mean_mm": 4.748075008392334,
+          "max_mm": 14.729247093200684
+        },
+        {
+          "warmup": false,
+          "frames": 90,
+          "steps": 30,
+          "constrained": false,
+          "reference_ms": 480.16,
+          "api_ms": 351.78,
+          "mean_mm": 4.748075008392334,
+          "max_mm": 14.729247093200684
+        },
+        {
+          "warmup": false,
+          "frames": 90,
+          "steps": 30,
+          "constrained": false,
+          "reference_ms": 480.99,
+          "api_ms": 344.62,
+          "mean_mm": 4.748075008392334,
+          "max_mm": 14.729247093200684
+        },
+        {
+          "warmup": false,
+          "frames": 90,
+          "steps": 30,
+          "constrained": false,
+          "reference_ms": 469.4,
+          "api_ms": 344.61,
+          "mean_mm": 4.748075008392334,
+          "max_mm": 14.729247093200684
+        },
+        {
+          "warmup": true,
+          "frames": 90,
+          "steps": 30,
+          "constrained": true,
+          "reference_ms": 470.54,
+          "api_ms": 389.09,
+          "mean_mm": 0.41009652614593506,
+          "max_mm": 1.0734995603561401
+        },
+        {
+          "warmup": false,
+          "frames": 90,
+          "steps": 30,
+          "constrained": true,
+          "reference_ms": 466.37,
+          "api_ms": 388.45,
+          "mean_mm": 0.41009652614593506,
+          "max_mm": 1.0734995603561401
+        },
+        {
+          "warmup": false,
+          "frames": 90,
+          "steps": 30,
+          "constrained": true,
+          "reference_ms": 466.55,
+          "api_ms": 388.47,
+          "mean_mm": 0.41009652614593506,
+          "max_mm": 1.0734995603561401
+        },
+        {
+          "warmup": false,
+          "frames": 90,
+          "steps": 30,
+          "constrained": true,
+          "reference_ms": 467.23,
+          "api_ms": 388.46,
+          "mean_mm": 0.41009652614593506,
+          "max_mm": 1.0734995603561401
+        }
+      ],
+      "cpu_reference": [
+        {
+          "warmup": true,
+          "frames": 90,
+          "steps": 30,
+          "constrained": false,
+          "reference_ms": 29617.76,
+          "api_ms": 694.56,
+          "mean_mm": 0.008618160150945187,
+          "max_mm": 0.025290638208389282
+        },
+        {
+          "warmup": true,
+          "frames": 90,
+          "steps": 30,
+          "constrained": true,
+          "reference_ms": 28020.85,
+          "api_ms": 398.05,
+          "mean_mm": 0.0015888279303908348,
+          "max_mm": 0.010508351027965546
+        }
+      ],
+      "offline_api": [
+        {
+          "case": "free",
+          "seconds": 85.2146,
+          "bvh_max_mm": 0.000476837158203125,
+          "bvh_max_deg": 0.000010579146240732452
+        },
+        {
+          "case": "first30",
+          "seconds": 0.5368,
+          "bvh_max_mm": 0.00024620757903903723,
+          "bvh_max_deg": 0.000010125463136850507,
+          "key_max_mm": 0.000010426554501549835,
+          "key_max_deg": 3.756604034946166e-7
+        },
+        {
+          "case": "pair77",
+          "seconds": 0.5276,
+          "bvh_max_mm": 0.00011920928955078125,
+          "bvh_max_deg": 0.000009644919689132721,
+          "key_max_mm": 0.000016858739420058535,
+          "key_max_deg": 2.7320756773712117e-7
+        }
+      ]
+    },
+    "ascend": {
+      "torch": "2.12.0+cpu",
+      "device": "npu:0",
+      "same_device_reference": [
+        {
+          "warmup": true,
+          "frames": 90,
+          "steps": 30,
+          "constrained": false,
+          "reference_ms": 854.14,
+          "api_ms": 405.08,
+          "mean_mm": 4.744266986846924,
+          "max_mm": 14.712111473083496
+        },
+        {
+          "warmup": false,
+          "frames": 90,
+          "steps": 30,
+          "constrained": false,
+          "reference_ms": 657.9,
+          "api_ms": 399.31,
+          "mean_mm": 4.744266986846924,
+          "max_mm": 14.712111473083496
+        },
+        {
+          "warmup": false,
+          "frames": 90,
+          "steps": 30,
+          "constrained": false,
+          "reference_ms": 709.04,
+          "api_ms": 435.08,
+          "mean_mm": 4.744266986846924,
+          "max_mm": 14.712111473083496
+        },
+        {
+          "warmup": false,
+          "frames": 90,
+          "steps": 30,
+          "constrained": false,
+          "reference_ms": 710.71,
+          "api_ms": 436.7,
+          "mean_mm": 4.744266986846924,
+          "max_mm": 14.712111473083496
+        },
+        {
+          "warmup": true,
+          "frames": 90,
+          "steps": 30,
+          "constrained": true,
+          "reference_ms": 714.28,
+          "api_ms": 440.07,
+          "mean_mm": 0.40967437624931335,
+          "max_mm": 1.0809404850006104
+        },
+        {
+          "warmup": false,
+          "frames": 90,
+          "steps": 30,
+          "constrained": true,
+          "reference_ms": 695.96,
+          "api_ms": 401.33,
+          "mean_mm": 0.40967437624931335,
+          "max_mm": 1.0809404850006104
+        },
+        {
+          "warmup": false,
+          "frames": 90,
+          "steps": 30,
+          "constrained": true,
+          "reference_ms": 660.35,
+          "api_ms": 397.93,
+          "mean_mm": 0.40967437624931335,
+          "max_mm": 1.0809404850006104
+        },
+        {
+          "warmup": false,
+          "frames": 90,
+          "steps": 30,
+          "constrained": true,
+          "reference_ms": 594.73,
+          "api_ms": 350.38,
+          "mean_mm": 0.40967437624931335,
+          "max_mm": 1.0809404850006104
+        }
+      ],
+      "cpu_reference": [
+        {
+          "warmup": true,
+          "frames": 90,
+          "steps": 30,
+          "constrained": false,
+          "reference_ms": 76783.23,
+          "api_ms": 705.16,
+          "mean_mm": 0.005471984390169382,
+          "max_mm": 0.02149547077715397
+        },
+        {
+          "warmup": true,
+          "frames": 90,
+          "steps": 30,
+          "constrained": true,
+          "reference_ms": 68613.43,
+          "api_ms": 380.93,
+          "mean_mm": 0.0016786325722932816,
+          "max_mm": 0.011526921764016151
+        }
+      ],
+      "offline_api": [
+        {
+          "case": "free",
+          "seconds": 40.3678,
+          "bvh_max_mm": 0.00048077895189635456,
+          "bvh_max_deg": 0.000011370816310796607
+        },
+        {
+          "case": "first30",
+          "seconds": 0.47,
+          "bvh_max_mm": 0.000476837158203125,
+          "bvh_max_deg": 0.000014103802509209192,
+          "key_max_mm": 0.000010426554501549835,
+          "key_max_deg": 3.756604034946166e-7
+        },
+        {
+          "case": "pair77",
+          "seconds": 0.4668,
+          "bvh_max_mm": 0.0001228781184181571,
+          "bvh_max_deg": 0.000008619285268932415,
+          "key_max_mm": 0.000016858739420058535,
+          "key_max_deg": 2.7320756773712117e-7
+        }
+      ]
+    }
+  }
+}

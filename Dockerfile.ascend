@@ -1,0 +1,38 @@
+# syntax=docker/dockerfile:1
+FROM ubuntu:24.04 AS build
+WORKDIR /opt/kimodo
+RUN test "$(uname -m)" = "aarch64" \
+    && apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates curl git g++ make pkg-config
+COPY scripts/ ./scripts/
+COPY pixi.toml pixi.lock ./
+RUN bash scripts/install-pixi.sh && .tools/pixi install --locked --all
+COPY native/ ./native/
+RUN bash scripts/upstream.sh && .tools/pixi run --locked -e build correction \
+    && bash scripts/package-upstream.sh
+
+FROM ubuntu:24.04
+LABEL org.opencontainers.image.source="https://github.com/Moeary/Kimodo-API"
+WORKDIR /opt/kimodo
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates libgomp1 libstdc++6 libnuma1 libaio1t64 libyaml-0-2 libglib2.0-0t64 \
+    && groupadd --gid 10001 kimodo && useradd --uid 10001 --gid 10001 --create-home kimodo
+COPY --from=build /opt/kimodo/.pixi/envs/default ./.pixi/envs/default
+COPY --from=build /opt/kimodo/.native ./.native
+COPY --from=build /opt/kimodo/.build/upstream ./upstream
+COPY LICENSE THIRD_PARTY.md ./
+COPY scripts/entrypoint.sh ./scripts/
+COPY kimodo_api/ ./kimodo_api/
+COPY web/index.html ./web/index.html
+ENV PATH="/opt/kimodo/.pixi/envs/default/bin:$PATH" \
+    PYTHONPATH="/opt/kimodo/upstream:/opt/kimodo/.native/python" \
+    PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    HF_HUB_DISABLE_TELEMETRY=1 TOKENIZERS_PARALLELISM=false \
+    OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 TORCH_DEVICE_BACKEND_AUTOLOAD=0 \
+    HOST=0.0.0.0 PORT=18682 WEIGHTS_DIR=/weights KIMODO_DEVICE=ascend \
+    HOME=/tmp HF_HOME=/tmp/hf ASCEND_PROCESS_LOG_PATH=/tmp/ascend ASCEND_WORK_PATH=/tmp
+USER 10001:10001
+RUN python -c "import torch, motion_correction, kimodo, kimodo_api.api"
+EXPOSE 18682
+ENTRYPOINT ["bash", "scripts/entrypoint.sh"]
+CMD ["serve"]

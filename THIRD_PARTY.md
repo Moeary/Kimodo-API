@@ -1,0 +1,11 @@
+# Third-party components
+
+Kimodo API is an independent integration. The service does not bundle model parameters, text embeddings, access tokens, or a CANN installation.
+
+The small web preview uses rounded joint samples from an “A person walks.” generation with NVIDIA Kimodo-SOMA-RP-v1.2. Its display hierarchy follows upstream SOMA-30. The embedded preview is an example output. It contains no trained parameters.
+
+* [NVIDIA Kimodo](https://github.com/nv-tlabs/kimodo/tree/e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954) provides the reference algorithm, SOMA skeleton definitions and MotionCorrection. Copyright © 2026 NVIDIA CORPORATION & AFFILIATES. The upstream source is [Apache-2.0](https://github.com/nv-tlabs/kimodo/blob/e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954/LICENSE). The image includes selected modules and SOMA skeleton data, the compiled extension and the upstream LICENSE and ATTRIBUTIONS.MD files in /opt/kimodo/upstream. The ARM build uses the same C++ sources with SIMD compatibility headers. The Python sampler specializes the reference model for one prompt, FP32, fixed-length clips and a separated guidance schedule.
+* [LLM2Vec](https://github.com/McGill-NLP/llm2vec) components in Kimodo are attributed to McGill NLP, © 2024, MIT. The upstream [attribution file](https://github.com/nv-tlabs/kimodo/blob/e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954/ATTRIBUTIONS.MD) includes the MIT license and third-party notices. The image omits G1 meshes and upstream demo content.
+* The native build uses [Eigen 3.4.0](https://gitlab.com/libeigen/eigen/-/tree/3.4.0), [pybind11 3.1.0](https://github.com/pybind/pybind11/tree/v3.1.0) and, for ARM64, [SIMDe 0.8.2](https://github.com/simd-everywhere/simde/tree/v0.8.2). Their original Conda package license files are copied to /opt/kimodo/upstream/licenses. The source headers are unchanged.
+* The locked PyTorch, torch-npu, CUDA and other runtime packages retain their own terms and package notices. See pixi.lock for source URLs, versions and hashes.
+* Each [motion checkpoint](https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2), [Llama model](https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct) and LLM2Vec adapter has its own access conditions and license. Download only through an authorized account. These files remain outside the distribution.

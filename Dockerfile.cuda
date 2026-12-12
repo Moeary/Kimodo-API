@@ -1,0 +1,42 @@
+# syntax=docker/dockerfile:1
+FROM ubuntu:24.04 AS build
+WORKDIR /opt/kimodo
+RUN test "$(uname -m)" = "x86_64" \
+    && apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates curl git g++ make pkg-config
+COPY scripts/ ./scripts/
+COPY pixi.toml pixi.lock ./
+# The build feature contains only the compiler-side dependencies, no CUDA or torch.
+RUN bash scripts/install-pixi.sh && .tools/pixi install --locked -e build
+COPY native/ ./native/
+RUN bash scripts/upstream.sh && .tools/pixi run --locked -e build correction \
+    && bash scripts/package-upstream.sh
+
+FROM ubuntu:24.04
+LABEL org.opencontainers.image.source="https://github.com/Moeary/Kimodo-API"
+WORKDIR /opt/kimodo
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates libgomp1 libstdc++6 util-linux \
+    && groupadd --gid 10001 kimodo && useradd --uid 10001 --gid 10001 --create-home kimodo \
+    && install -d -o 10001 -g 10001 -m 1777 .pixi \
+    && touch .pixi/.volume
+COPY --from=build /opt/kimodo/.tools/pixi /usr/local/bin/pixi
+COPY --from=build /opt/kimodo/.native ./.native
+COPY --from=build /opt/kimodo/.build/upstream ./upstream
+COPY LICENSE THIRD_PARTY.md pixi.toml pixi.lock ./
+COPY scripts/entrypoint.sh ./scripts/
+COPY kimodo_api/ ./kimodo_api/
+COPY web/index.html ./web/index.html
+ENV PATH="/opt/kimodo/.pixi/envs/default/bin:$PATH" \
+    PYTHONPATH="/opt/kimodo/upstream:/opt/kimodo/.native/python" \
+    PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    HF_HUB_DISABLE_TELEMETRY=1 TOKENIZERS_PARALLELISM=false \
+    OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 TORCH_DEVICE_BACKEND_AUTOLOAD=0 \
+    HOST=0.0.0.0 PORT=18682 WEIGHTS_DIR=/weights KIMODO_DEVICE=cuda \
+    HOME=/tmp HF_HOME=/tmp/hf NVIDIA_DRIVER_CAPABILITIES=compute,utility \
+    KIMODO_BOOTSTRAP=1
+VOLUME ["/opt/kimodo/.pixi"]
+USER 10001:10001
+EXPOSE 18682
+ENTRYPOINT ["bash", "scripts/entrypoint.sh"]
+CMD ["serve"]

@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.24)
+project(kimodo_motion_adapter LANGUAGES CXX)
+if(NOT IS_DIRECTORY "${UPSTREAM_CORRECTION}")
+    message(FATAL_ERROR "Missing pinned MotionCorrection source")
+endif()
+add_subdirectory("${UPSTREAM_CORRECTION}" motion_correction)
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$")
+    # The pinned project selects -msse4.1 -mavx on every non-MSVC host.
+    # Keep the original sources and translate the intrinsics only for ARM.
+    find_path(SIMDE_INCLUDE simde/x86/avx.h REQUIRED)
+    get_target_property(OPTS motion_correction_cpp_base COMPILE_OPTIONS)
+    list(REMOVE_ITEM OPTS -mavx -msse4.1)
+    set_property(TARGET motion_correction_cpp_base PROPERTY COMPILE_OPTIONS "${OPTS}")
+    foreach(target motion_correction_cpp_base _motion_correction)
+        target_include_directories(${target} BEFORE PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/arm" "${SIMDE_INCLUDE}")
+        target_compile_options(${target} PRIVATE -fno-strict-aliasing)
+    endforeach()
+endif()
